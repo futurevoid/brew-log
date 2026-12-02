@@ -679,10 +679,12 @@
         </div>
       </div>
     </div>
-    <script
-      src="https://cdn.jsdelivr.net/npm/@formkit/auto-animate@0.8.2/index.min.js"
-      defer
-    ></script>
+    <!-- auto-animate is an ES module, so it must be loaded as one (a plain script tag fails with "Script error").
+         It is a local copy so it also works offline and inside the app. -->
+    <script type="module">
+      import autoAnimate from "./auto-animate.js";
+      window.autoAnimate = autoAnimate;
+    </script>
     <script src="discord-config.js"></script>
     <script src="grinders.js"></script>
     <script src="roasters.js"></script>

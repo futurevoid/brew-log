@@ -1,0 +1,6 @@
+{
+  "appId": "app.vercel.h2beanbook",
+  "appName": "سجل التحضير",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f6f2ec" }
+}

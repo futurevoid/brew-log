@@ -66,9 +66,32 @@ def artwork():
     return img.resize((S, S), Image.LANCZOS)
 
 
+ANDROID_RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "android", "app", "src", "main", "res")
+
+
+def android_icons(big):
+    # launcher size per density: legacy square (rounded), round, and the 108dp adaptive foreground (full art, it covers the background)
+    for dens, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
+        folder = os.path.join(ANDROID_RES, "mipmap-" + dens)
+        base = big.resize((px * 4, px * 4), Image.LANCZOS)
+        for name, radius in (("ic_launcher.png", px * 4 * 0.22), ("ic_launcher_round.png", px * 4 / 2)):
+            mask = Image.new("L", base.size, 0)
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, base.size[0] - 1, base.size[1] - 1], radius=radius, fill=255)
+            out = Image.new("RGBA", base.size, (0, 0, 0, 0))
+            out.paste(base, (0, 0), mask)
+            out.resize((px, px), Image.LANCZOS).save(os.path.join(folder, name), optimize=True)
+        fg = px * 108 // 48
+        big.resize((fg, fg), Image.LANCZOS).save(os.path.join(folder, "ic_launcher_foreground.png"), optimize=True)
+    with open(os.path.join(ANDROID_RES, "values", "ic_launcher_background.xml"), "w") as f:
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#2A2019</color>\n</resources>\n')
+    print("wrote Android launcher icons")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     big = artwork()
+    if os.path.isdir(ANDROID_RES):
+        android_icons(big)
     for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("icon-maskable-512.png", 512), ("apple-touch-icon.png", 180)):
         big.resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name), optimize=True)
         print("wrote", name)

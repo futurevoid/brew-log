@@ -1,0 +1,18 @@
+{
+  "name": "brew-log-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android (and iOS) shell for the brew log site. The site itself is in ../brew-log and needs no build step.",
+  "scripts": {
+    "prepare-web": "node scripts/copy-web.js",
+    "sync": "npm run prepare-web && cap sync",
+    "apk": "npm run sync && cd android && gradle assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.3.7",
+    "@capacitor/core": "^8.3.7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.3.7"
+  }
+}

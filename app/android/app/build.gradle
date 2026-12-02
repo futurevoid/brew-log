@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// Release signing: read from android/keystore.properties (git-ignored) or from environment variables (CI):
+//   storeFile, storePassword, keyAlias, keyPassword   /   BREWLOG_STORE_FILE, BREWLOG_STORE_PASSWORD, BREWLOG_KEY_ALIAS, BREWLOG_KEY_PASSWORD
+// Without them the release build is produced unsigned.
+def signingProps = new Properties()
+def signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+def signingValue = { String prop, String env -> signingProps.getProperty(prop) ?: System.getenv(env) }
+def releaseStoreFile = signingValue('storeFile', 'BREWLOG_STORE_FILE')
+
 android {
     namespace = "app.vercel.h2beanbook"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,8 +25,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (releaseStoreFile) {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword signingValue('storePassword', 'BREWLOG_STORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'BREWLOG_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'BREWLOG_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseStoreFile) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

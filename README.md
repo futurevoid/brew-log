@@ -122,7 +122,17 @@ npm run apk        # الناتج: app/android/app/build/outputs/apk/debug/app-d
 
 بعد أي تعديل على الموقع شغّل `npm run sync` (أو `npm run apk`) عشان ينسخ التعديل للتطبيق.
 مكتبة OpenCV (لتحليل الطحنة) مضمّنة داخل التطبيق، فيشتغل التحليل بدون إنترنت من أول مرة. (الموقع نفسه يحمّلها من الإنترنت.)
-هذي نسخة تجريبية (debug). للنشر في متجر Google Play تحتاج مفتاح توقيع خاص فيك ونسخة release.
+**نسخة النشر (release):** للنشر في Google Play ارفع ملف `app-release.aab`. أنشئ ملف `app/android/keystore.properties` (ما يرتفع لـ git) فيه:
+
+```text
+storeFile=مسار-ملف-المفتاح.jks
+storePassword=...
+keyAlias=brewlog
+keyPassword=...
+```
+
+ثم `cd app && npm run sync && cd android && ./gradlew bundleRelease assembleRelease`. الناتج في `app/android/app/build/outputs/` (`bundle/release/app-release.aab` و`apk/release/app-release.apk`).
+في كل تحديث ارفع `versionCode` في `app/android/app/build.gradle`. **احتفظ بملف المفتاح وكلمته في مكان آمن**: لو ضاع ما تقدر تحدّث التطبيق بنفس الحزمة.
 
 ---
 

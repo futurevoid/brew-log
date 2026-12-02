@@ -104,6 +104,28 @@ https://h2beanbook.vercel.app/
 
 ---
 
+## 🤖 تطبيق أندرويد (APK)
+
+مجلد `app/` فيه مشروع Capacitor يغلّف نفس الموقع في تطبيق أندرويد حقيقي (اسم الحزمة `app.vercel.h2beanbook`).
+الموقع نفسه ما يتغير ولا يحتاج بناء، والتطبيق ياخذ نسخة من مجلد `brew-log` وقت البناء.
+
+**من GitHub (الأسهل):** تبويب **Actions** ← **Android APK** ← **Run workflow**، وبعد دقائق نزّل `brew-log-debug-apk` من قسم Artifacts.
+ثم افتح الملف في الجوال ووافق على «التثبيت من مصدر غير معروف».
+
+**من جهازك:** تحتاج Node 22 وJava 21 وAndroid SDK (أو Android Studio):
+
+```text
+cd app
+npm install
+npm run apk        # الناتج: app/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+بعد أي تعديل على الموقع شغّل `npm run sync` (أو `npm run apk`) عشان ينسخ التعديل للتطبيق.
+تحليل الطحنة يحمّل OpenCV من الإنترنت أول مرة ثم يحفظه للاستخدام بدون إنترنت.
+هذي نسخة تجريبية (debug). للنشر في متجر Google Play تحتاج مفتاح توقيع خاص فيك ونسخة release.
+
+---
+
 ## 📷 محوّل الطحنة
 
 صفحة ثانية في نفس الموقع (`grind.html`): تصوّر البن مفروش على ورقة بيضاء مع عملة بجنبه، ويطلع لك حجم الحبيبات

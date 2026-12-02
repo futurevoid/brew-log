@@ -3101,3 +3101,6 @@ window.addEventListener("load", function () {
     autoAnimate($("pyrNotes_base"), { duration: 180 });
   }
 });
+
+// Offline support and installability: the service worker is shared with the grind page.
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function () {});

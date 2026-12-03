@@ -1,0 +1,53 @@
+# Keeps the GitHub Pages branch (gh-pages) in step with main: every push to main that touches the site copies the site files
+# (brew-log/, without the server-only api/ folder) to the root of gh-pages, the same as the earlier "Publish: ..." commits.
+# gh-pages is not a git merge of main: it has its own flat layout (just the site files), so the files are copied across.
+name: Publish site to gh-pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "brew-log/**"
+      - ".github/workflows/pages-sync.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Copy the site files
+        run: |
+          find pages -mindepth 1 -maxdepth 1 ! -name .git ! -name .nojekyll -exec rm -rf {} +
+          cp -a main/brew-log/. pages/
+          rm -rf pages/api
+          touch pages/.nojekyll
+
+      - name: Commit and push if anything changed
+        working-directory: pages
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "gh-pages already matches main"
+            exit 0
+          fi
+          SHA=$(git -C ../main rev-parse --short HEAD)
+          SUBJECT=$(git -C ../main log -1 --format=%s)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Publish: $SUBJECT (site files from main, $SHA)"
+          git push origin HEAD:gh-pages

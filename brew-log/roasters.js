@@ -146,6 +146,7 @@ var ROASTERS = [
   {"n":"Mazboot Coffee Roasters","a":"مظبوط","g":"eg","c":"الإسكندرية"},
   {"n":"Sammy's Specialty Coffee Roasters","a":"","g":"eg","c":""},
   {"n":"Black Milan","a":"","g":"eg","c":""},
+  {"n":"Zayed Roastery","a":"محمصة زايد","g":"eg","c":"دمياط الجديدة"},
   {"n":"Dimitri's Coffee Roasters","a":"","g":"lv","c":"الأردن"},
   {"n":"Bunni Coffee Roasters","a":"","g":"lv","c":"الأردن"},
   {"n":"Kava Roasters","a":"","g":"lv","c":"الأردن"},

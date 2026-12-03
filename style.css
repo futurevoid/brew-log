@@ -2233,6 +2233,23 @@ details.hint summary {
   font-weight: 400;
   white-space: nowrap;
 }
+.sug-t {
+  display: inline-block;
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 6px;
+  margin-inline-start: 4px;
+  border-radius: 999px;
+  background: var(--acc-soft);
+  color: var(--acc);
+}
+.sug-t-c {
+  background: transparent;
+  border: 1px solid var(--bd);
+  color: var(--muted);
+}
 .sug-f {
   font-size: 0.74rem;
   color: var(--muted);

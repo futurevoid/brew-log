@@ -2203,8 +2203,9 @@ var roasterPick = (function () {
   var HAY = ROASTERS.map(function (r) {
     return [r.n, r.a, r.c].map(nz).join("|");
   });
+  var TK = { r: "محمصة محمصات roastery roasters roaster", c: "كافيه كافيهات مقهى قهوة cafe cafes coffeeshop" };
   var HAYK = ROASTERS.map(function (r) {
-    return [GL[r.g], KW[r.g]].map(nz).join("|");
+    return [GL[r.g], KW[r.g], TK[r.t === "c" ? "c" : "r"]].map(nz).join("|");
   });
   function hit(hay, toks, kw) {
     return toks.every(function (t) {
@@ -2276,12 +2277,13 @@ var roasterPick = (function () {
           esc(r.n) +
           "</b><span>" +
           esc(r.a || r.c || "") +
+          ' <i class="sug-t' + (r.t === "c" ? " sug-t-c" : "") + '">' + (r.t === "c" ? "كافيه" : "محمصة") + "</i>" +
           "</span></button>";
       });
     });
     if (h && !toks.length)
       h +=
-        '<div class="sug-f">اكتب اسم المحمصة، أو كلمة مثل: سعودية، خليجية، مصرية، تركية، أجنبية</div>';
+        '<div class="sug-f">اكتب اسم المحمصة، أو كلمة مثل: سعودية، خليجية، مصرية، تركية، أجنبية، كافيه</div>';
     // Exactly what is typed already: nothing left to suggest.
     var only = ROASTERS.filter(function (r) {
       return r.n.toLowerCase() === q.toLowerCase();

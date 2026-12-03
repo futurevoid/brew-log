@@ -3117,6 +3117,32 @@ window.addEventListener("load", function () {
     bar.hidden = true;
     try { localStorage.setItem(KEY, "1"); } catch (e) {}
   });
+
+  // The popup: same audience, a couple of seconds after the page loads. "Later" snoozes it for a week, tapping download for a month.
+  var pop = $("apkpop");
+  if (!pop || !/Android/i.test(navigator.userAgent) || inApp || standalone) return;
+  var POPKEY = "apk-popup-until";
+  var until = 0;
+  try { until = Number(localStorage.getItem(POPKEY)) || 0; } catch (e) {}
+  if (Date.now() < until) return;
+  function snooze(days) {
+    try { localStorage.setItem(POPKEY, String(Date.now() + days * 864e5)); } catch (e) {}
+  }
+  function close(days) {
+    snooze(days);
+    pop.hidden = true;
+    document.removeEventListener("keydown", onKey);
+  }
+  function onKey(e) { if (e.key === "Escape") close(7); }
+  setTimeout(function () {
+    if (document.querySelector(".modal:not([hidden]), .dc-modal:not([hidden])")) return; // do not interrupt another dialog
+    pop.hidden = false;
+    document.addEventListener("keydown", onKey);
+    $("apkpopGo").focus({ preventScroll: true });
+  }, 2500);
+  $("apkpopX").addEventListener("click", function () { close(7); });
+  pop.addEventListener("click", function (e) { if (e.target === pop) close(7); });
+  $("apkpopGo").addEventListener("click", function () { snooze(30); pop.hidden = true; });
 })();
 
 // Offline support and installability: the service worker is shared with the grind page.

@@ -141,6 +141,7 @@ var ROASTERS = [
   {"n":"Zayed Roastery","a":"محمصة زايد","g":"eg","c":"دمياط الجديدة"},
   {"n":"Ritual Coffee Company","a":"","g":"eg","c":""},
   {"n":"Vasko Coffee","a":"","g":"eg","c":""},
+  {"n":"Egypresso","a":"إيجيبريسو","g":"eg","c":""},
   {"n":"Dimitri's Coffee Roasters","a":"","g":"lv","c":"الأردن"},
   {"n":"Bunni Coffee Roasters","a":"","g":"lv","c":"الأردن"},
   {"n":"Kava Roasters","a":"","g":"lv","c":"الأردن"},

@@ -54,6 +54,10 @@ a, button, input, select, textarea, label, summary {
 a, button {
   -webkit-tap-highlight-color: transparent;
 }
+/* Sliders: a finger that drifts up or down while dragging the thumb must not scroll the page. */
+input[type="range"] {
+  touch-action: pan-x;
+}
 .appsw a, button {
   -webkit-user-select: none;
   user-select: none;

@@ -144,6 +144,8 @@ var ROASTERS = [
   {"n":"929 Specialty Coffee","a":"","g":"eg","c":""},
   {"n":"Wallen's Specialty Coffee","a":"","g":"eg","c":"الإسكندرية"},
   {"n":"Mazboot Coffee Roasters","a":"مظبوط","g":"eg","c":"الإسكندرية"},
+  {"n":"Sammy's Specialty Coffee Roasters","a":"","g":"eg","c":""},
+  {"n":"Black Milan","a":"","g":"eg","c":""},
   {"n":"Dimitri's Coffee Roasters","a":"","g":"lv","c":"الأردن"},
   {"n":"Bunni Coffee Roasters","a":"","g":"lv","c":"الأردن"},
   {"n":"Kava Roasters","a":"","g":"lv","c":"الأردن"},

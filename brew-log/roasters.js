@@ -18,6 +18,7 @@ var ROASTERS = [
   {"n":"Third Wave Roasters","a":"ثيرد ويف","g":"sa","c":""},
   {"n":"Drip Roastery","a":"دريب","g":"sa","c":""},
   {"n":"Kiffa Roasters","a":"محمصة كفة","g":"sa","c":"المدينة المنورة"},
+  {"n":"Moqafaa","a":"محمصة مُقَفّى","g":"sa","c":"المدينة المنورة"},
   {"n":"Osar Roastery","a":"","g":"sa","c":"المدينة المنورة"},
   {"n":"Eastside Roastery","a":"","g":"sa","c":"المدينة المنورة"},
   {"n":"Kaffa Café & Roastery","a":"","g":"sa","c":"المدينة المنورة"},

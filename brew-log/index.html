@@ -126,6 +126,32 @@
       </div>
     </div>
 
+    <!-- iPhone install popup: iOS has no one-tap install, so this walks through Add to Home Screen and points at the Share button; see the end of script.js -->
+    <div class="apkpop" id="iospop" hidden>
+      <div class="apkpop-card" role="dialog" aria-modal="true" aria-labelledby="iospopT">
+        <img src="icons/icon-192.png" alt="" width="68" height="68" />
+        <h2 id="iospopT">ثبّت التطبيق على آيفون</h2>
+        <p>ثلاث ضغطات وتصير أيقونة على شاشتك، تفتح بملء الشاشة وتشتغل بدون إنترنت.</p>
+        <ol class="iossteps">
+          <li>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>اضغط زر <b>المشاركة</b> <span id="iosWhere">أسفل الشاشة</span></span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>اختر <b>إضافة إلى الشاشة الرئيسية</b></span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>اضغط <b>إضافة</b> وافتح الأيقونة ☕</span>
+          </li>
+        </ol>
+        <button type="button" class="apkpop-go" id="iospopGo">أرني الزر</button>
+        <button type="button" class="apkpop-later" id="iospopX">لاحقاً</button>
+      </div>
+    </div>
+    <div class="iosarrow" id="iosarrow" hidden aria-hidden="true">⬇︎</div>
+
     <div class="wrap">
       <main>
         <div class="top">

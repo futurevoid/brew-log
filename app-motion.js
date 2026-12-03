@@ -6,7 +6,7 @@
   var ORDER = { "": 0, "index.html": 0, "grind.html": 1 }; // brew log first, converter second
   var inApp = !!(window.Capacitor || window.androidBridge);
   var standalone = false;
-  try { standalone = window.matchMedia("(display-mode: standalone)").matches; } catch (e) {}
+  try { standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) {}
   var reduced = false;
   try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
@@ -44,10 +44,10 @@
     if (inApp || standalone) { e.preventDefault(); location.replace(a.href); }
   });
 
-  // Launch animation: only inside the installed app, once per launch, on the brew log page (the app's start page).
+  // Launch animation: only inside the installed app (the Android app or the iPhone home-screen app), once per launch, on the brew log page (the app's start page).
   var splashDone = false;
   try { splashDone = !!sessionStorage.getItem("brewlog-splash"); } catch (e) {}
-  if (inApp && !reduced && !splashDone && pageIndex(location.href) === 0) {
+  if ((inApp || standalone) && !reduced && !splashDone && pageIndex(location.href) === 0) {
     root.classList.add("splash-on");
     try { sessionStorage.setItem("brewlog-splash", "1"); } catch (e) {}
     document.addEventListener("DOMContentLoaded", function () {

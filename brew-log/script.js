@@ -2182,6 +2182,7 @@ var roasterPick = (function () {
     gulf: "خليجية خليجي الخليج gulf",
     eg: "مصرية مصر egypt",
     lv: "شامية الشام المغرب اردن لبنان jordan lebanon levant",
+    tr: "تركية تركيا turkey istanbul",
     intl: "اجنبية اجنبي عالمية international",
   };
   var GL = {};
@@ -2263,7 +2264,7 @@ var roasterPick = (function () {
         });
       // Empty search: every Saudi roaster first, then a few from each other group so each one is visible; with a search, as
       // many as fit (Saudi first there too, since the groups keep this order).
-      rows = toks.length ? rows.slice(0, Math.max(0, 40 - n)) : g[0] === "sa" ? rows : rows.slice(0, 5);
+      rows = toks.length ? rows.slice(0, Math.max(0, 40 - n)) : g[0] === "sa" ? rows : rows.slice(0, 6);
       if (!rows.length) return;
       n += rows.length;
       h += '<div class="sug-h">' + esc(g[1]) + "</div>";
@@ -2280,7 +2281,7 @@ var roasterPick = (function () {
     });
     if (h && !toks.length)
       h +=
-        '<div class="sug-f">اكتب اسم المحمصة، أو كلمة مثل: سعودية، خليجية، مصرية، أجنبية</div>';
+        '<div class="sug-f">اكتب اسم المحمصة، أو كلمة مثل: سعودية، خليجية، مصرية، تركية، أجنبية</div>';
     // Exactly what is typed already: nothing left to suggest.
     var only = ROASTERS.filter(function (r) {
       return r.n.toLowerCase() === q.toLowerCase();

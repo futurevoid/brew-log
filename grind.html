@@ -4,11 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>محوّل الطحنة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110d" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سجل التحضير">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>@keyframes jsmsg-show{to{visibility:visible}}</style>
 <link rel="stylesheet" href="grind.css">
+<link rel="stylesheet" href="app-motion.css">
+<script src="app-motion.js"></script>
 </head>
 <body class="gpage">
-<div id="jsmsg" style="background:#d9534f;color:#fff;padding:12px 16px;text-align:center;font-weight:700;font-size:14px;line-height:1.7">الجافاسكربت ما اشتغل في هذا المتصفح، فالتحليل ما يشتغل.<div id="jserr" dir="ltr" style="font-weight:400;font-size:12px;opacity:.9"></div></div>
+<div id="jsmsg" style="visibility:hidden;animation:jsmsg-show 0s linear 4s forwards;background:#d9534f;color:#fff;padding:12px 16px;text-align:center;font-weight:700;font-size:14px;line-height:1.7">الجافاسكربت ما اشتغل في هذا المتصفح، فالتحليل ما يشتغل.<div id="jserr" dir="ltr" style="font-weight:400;font-size:12px;opacity:.9"></div></div>
 <nav class="appsw" aria-label="التطبيقات"><a href="index.html">سجل التحضير</a><a aria-current="page" href="grind.html">محوّل الطحنة</a></nav>
 <div class="gwrap">
 <div class="top"><div><h1>محوّل الطحنة</h1><p class="sub" style="margin:0">قياس حجم حبيبات البن من صورة. الصورة ما تطلع من جوالك.</p></div><div class="tb"><button type="button" class="btn" id="theme" aria-label="تبديل الوضع الداكن والفاتح"></button></div></div>

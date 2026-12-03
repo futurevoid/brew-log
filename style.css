@@ -97,6 +97,20 @@ body {
     background-color 0.25s var(--ease),
     color 0.25s var(--ease);
   padding-bottom: 80px;
+  /* In the installed app the page is drawn edge-to-edge, so keep the content below the status bar / camera cutout. */
+  padding-top: env(safe-area-inset-top, 0px);
+}
+/* A solid strip behind the status bar, so scrolled content never shows under the clock and icons. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 900;
+  pointer-events: none;
 }
 
 .wrap {
@@ -1412,7 +1426,7 @@ details.hint summary {
     align-items: center;
     gap: 6px;
     position: sticky;
-    top: 0;
+    top: env(safe-area-inset-top, 0px);
     z-index: 800;
     background: var(--bg);
     padding: 8px 4px 10px;
@@ -2351,4 +2365,43 @@ details.hint summary {
 }
 .dc-actions .btn {
   flex: 1;
+}
+
+/* Android download banner under the app switcher */
+.apkbar {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  max-width: 1140px;
+  margin: 8px auto 0;
+  padding: 0 16px;
+}
+.apkbar[hidden] {
+  display: none;
+}
+.apkbar a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 1px dashed var(--acc);
+  border-radius: var(--radius-sm);
+  background: var(--acc-soft);
+  color: var(--acc);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.apkbar button {
+  width: 42px;
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.appsw + .apkbar + .wrap {
+  padding-top: 12px;
 }

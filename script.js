@@ -3101,3 +3101,23 @@ window.addEventListener("load", function () {
     autoAnimate($("pyrNotes_base"), { duration: 180 });
   }
 });
+
+// Android download banner: only for Android visitors in a normal browser (not inside the app, not the installed web app).
+(function () {
+  var bar = $("apkbar");
+  if (!bar) return;
+  var KEY = "apk-bar-dismissed";
+  var inApp = !!(window.Capacitor || window.androidBridge);
+  var standalone = false;
+  try { standalone = window.matchMedia("(display-mode: standalone)").matches; } catch (e) {}
+  var dismissed = false;
+  try { dismissed = !!localStorage.getItem(KEY); } catch (e) {}
+  if (/Android/i.test(navigator.userAgent) && !inApp && !standalone && !dismissed) bar.hidden = false;
+  $("apkbarX").addEventListener("click", function () {
+    bar.hidden = true;
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  });
+})();
+
+// Offline support and installability: the service worker is shared with the grind page.
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function () {});

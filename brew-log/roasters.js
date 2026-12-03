@@ -48,6 +48,7 @@ var ROASTERS = [
   {"n":"Crust & Crema","a":"","g":"gulf","c":"البحرين"},
   {"n":"Dancing Goat Roasters","a":"دانسينج جوت","g":"eg","c":""},
   {"n":"Nordway","a":"نوردواي","g":"eg","c":""},
+  {"n":"Nabresso","a":"نابريسو","g":"eg","c":""},
   {"n":"Cairo Coffee Collective","a":"كايرو كوفي كولكتيف","g":"eg","c":""},
   {"n":"Specialty Būn","a":"سبيشالتي بن","g":"eg","c":""},
   {"n":"30 North","a":"ثيرتي نورث","g":"eg","c":""},

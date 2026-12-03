@@ -2405,3 +2405,82 @@ details.hint summary {
 .appsw + .apkbar + .wrap {
   padding-top: 12px;
 }
+
+/* Android download popup (bottom sheet) */
+.apkpop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(20, 14, 9, 0.55);
+  animation: apkpop-fade 0.25s ease-out both;
+}
+.apkpop[hidden] {
+  display: none;
+}
+.apkpop-card {
+  width: min(100%, 460px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 22px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0;
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+  animation: apkpop-up 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.apkpop-card img {
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.apkpop-card h2 {
+  margin: 6px 0 0;
+  font-size: 1.2rem;
+}
+.apkpop-card p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.apkpop-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--acc);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+}
+.apkpop-go:active {
+  background: var(--acc-hover);
+}
+.apkpop-later {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+@keyframes apkpop-fade {
+  from { opacity: 0; }
+}
+@keyframes apkpop-up {
+  from { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apkpop,
+  .apkpop-card {
+    animation: none;
+  }
+}

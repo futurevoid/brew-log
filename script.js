@@ -3136,6 +3136,38 @@ window.addEventListener("load", function () {
         try { localStorage.setItem(DK, "1"); } catch (e) {}
       });
     }
+
+    // The install popup, a couple of seconds after the page loads. iOS cannot install a web app with one tap, so it shows the
+    // three steps; "show me the button" closes it and points an arrow at Share (bottom toolbar in Safari on iPhone, top right
+    // in other iPhone browsers and on iPad). "Later" snoozes it for a week, "show me" for a month.
+    var ipop = $("iospop"), PK = "ios-pop-until", until = 0;
+    try { until = Number(localStorage.getItem(PK)) || 0; } catch (e) {}
+    if (ipop && Date.now() >= until) {
+      var safariBottom = /iPhone|iPod/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+      if (!safariBottom) $("iosWhere").textContent = "في أعلى الشاشة";
+      var snoozeIos = function (days) { try { localStorage.setItem(PK, String(Date.now() + days * 864e5)); } catch (e) {} };
+      var closeIos = function (days) {
+        snoozeIos(days);
+        ipop.hidden = true;
+        document.removeEventListener("keydown", onIosKey);
+      };
+      var onIosKey = function (e) { if (e.key === "Escape") closeIos(7); };
+      setTimeout(function () {
+        if (document.querySelector(".modal:not([hidden]), .dc-modal:not([hidden])")) return; // do not interrupt another dialog
+        ipop.hidden = false;
+        document.addEventListener("keydown", onIosKey);
+      }, 2500);
+      $("iospopX").addEventListener("click", function () { closeIos(7); });
+      ipop.addEventListener("click", function (e) { if (e.target === ipop) closeIos(7); });
+      $("iospopGo").addEventListener("click", function () {
+        closeIos(30);
+        var ar = $("iosarrow");
+        ar.className = "iosarrow" + (safariBottom ? "" : " top");
+        ar.textContent = safariBottom ? "⬇︎" : "⬆︎";
+        ar.hidden = false;
+        setTimeout(function () { ar.hidden = true; }, 9000);
+      });
+    }
     return;
   }
   if (!/Android/i.test(ua)) return;

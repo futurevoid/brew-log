@@ -43,8 +43,8 @@ def drop(d, cx, top, h, w, fill):
     d.ellipse(box(cx - r, cy - r, cx + r, cy + r), fill=fill)
 
 
-def artwork():
-    img = background()
+def artwork(transparent=False):
+    img = Image.new("RGBA", (S * K, S * K), (0, 0, 0, 0)) if transparent else background()
     d = ImageDraw.Draw(img)
 
     # V60 cone: wide at the top, narrow at the bottom, with a rim and a small foot
@@ -63,6 +63,8 @@ def artwork():
     d.arc(box(640, 756, 744, 846), start=-90, end=90, fill=CREAM, width=26 * K)
     d.ellipse(box(358, 730, 666, 768), fill=CARAMEL)
     d.rounded_rectangle(box(300, 858, 724, 884), radius=13 * K, fill=CREAM_SHADE)
+    if transparent:  # premultiplied resize, so the soft edges get no dark fringe
+        return img.convert("RGBa").resize((S, S), Image.LANCZOS).convert("RGBA")
     return img.resize((S, S), Image.LANCZOS)
 
 
@@ -87,11 +89,26 @@ def android_icons(big):
     print("wrote Android launcher icons")
 
 
+def android_splash():
+    # Android shows only the middle ~2/3 of the splash icon (a circle), so the picture is shrunk to fit inside it.
+    mark = artwork(transparent=True)
+    canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    small = mark.resize((int(S * 0.78), int(S * 0.78)), Image.LANCZOS)
+    canvas.paste(small, ((S - small.width) // 2, (S - small.height) // 2), small)
+    folder = os.path.join(ANDROID_RES, "drawable-nodpi")
+    os.makedirs(folder, exist_ok=True)
+    canvas.resize((768, 768), Image.LANCZOS).save(os.path.join(folder, "splash_icon.png"), optimize=True)
+    with open(os.path.join(ANDROID_RES, "values", "splash.xml"), "w") as f:
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="splash_background">#2A2019</color>\n</resources>\n')
+    print("wrote Android splash icon")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     big = artwork()
     if os.path.isdir(ANDROID_RES):
         android_icons(big)
+        android_splash()
     for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("icon-maskable-512.png", 512), ("apple-touch-icon.png", 180)):
         big.resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name), optimize=True)
         print("wrote", name)

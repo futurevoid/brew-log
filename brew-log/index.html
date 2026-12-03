@@ -31,8 +31,45 @@
       @keyframes jsmsg-show{to{visibility:visible}}
     </style>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="app-motion.css" />
+    <script src="app-motion.js"></script>
   </head>
   <body>
+    <!-- Launch animation (shown only inside the installed app, once per launch; see app-motion.css / app-motion.js). The mark is
+         drawn with the same coordinates as the app icon, so it lines up with the native splash it replaces. -->
+    <div id="splash" aria-hidden="true">
+      <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="sp-surface"><ellipse cx="512" cy="679" rx="154" ry="19" /></clipPath>
+        </defs>
+        <!-- dripper -->
+        <polygon points="286,260 738,260 590,496 434,496" fill="#f6f2ec" />
+        <g stroke="#d9cdbd" stroke-width="9" stroke-linecap="butt">
+          <line x1="420" y1="280" x2="478" y2="486" />
+          <line x1="512" y1="280" x2="512" y2="486" />
+          <line x1="604" y1="280" x2="546" y2="486" />
+        </g>
+        <rect x="262" y="234" width="500" height="42" rx="21" fill="#f6f2ec" />
+        <rect x="440" y="490" width="144" height="36" rx="14" fill="#f6f2ec" />
+        <!-- steam -->
+        <path class="sp-steam" d="M406 664 C 372 636, 440 612, 406 570" />
+        <path class="sp-steam s2" d="M618 664 C 584 636, 652 612, 618 570" />
+        <!-- cup -->
+        <g class="sp-cup">
+          <rect x="348" y="674" width="328" height="106" rx="52" fill="#f6f2ec" />
+          <rect x="348" y="674" width="328" height="46" fill="#f6f2ec" />
+          <path d="M692 686 A52 45 0 0 1 692 776" fill="none" stroke="#f6f2ec" stroke-width="26" />
+          <ellipse cx="512" cy="679" rx="154" ry="19" fill="#c97a2b" />
+          <g clip-path="url(#sp-surface)">
+            <ellipse class="sp-ripple" cx="512" cy="679" rx="154" ry="19" fill="none" stroke="#f6f2ec" stroke-width="7" />
+            <ellipse class="sp-ripple r2" cx="512" cy="679" rx="154" ry="19" fill="none" stroke="#f6f2ec" stroke-width="4" />
+          </g>
+        </g>
+        <rect x="300" y="788" width="424" height="26" rx="13" fill="#d9cdbd" />
+        <!-- drip -->
+        <path class="sp-drop" d="M512 570 C 530 596, 532 606, 532 614 A20 20 0 1 1 492 614 C 492 606, 494 596, 512 570 Z" fill="#c97a2b" />
+      </svg>
+    </div>
     <div
       id="jsmsg"
       style="

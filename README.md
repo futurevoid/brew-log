@@ -134,6 +134,10 @@ keyPassword=...
 ثم `cd app && npm run sync && cd android && ./gradlew bundleRelease assembleRelease`. الناتج في `app/android/app/build/outputs/` (`bundle/release/app-release.aab` و`apk/release/app-release.apk`).
 في كل تحديث ارفع `versionCode` في `app/android/app/build.gradle`. **احتفظ بملف المفتاح وكلمته في مكان آمن**: لو ضاع ما تقدر تحدّث التطبيق بنفس الحزمة.
 
+**نشر إصدار على GitHub تلقائياً:** أضف مرة وحدة في GitHub (Settings ← Secrets and variables ← Actions) أربعة أسرار: `BREWLOG_KEYSTORE_BASE64` (ناتج `base64 -w0 brew-log-release.jks`) و`BREWLOG_STORE_PASSWORD` و`BREWLOG_KEY_ALIAS` و`BREWLOG_KEY_PASSWORD`.
+بعدها لكل إصدار: ارفع `versionCode` و`versionName` في `app/android/app/build.gradle`، ثم `git tag v1.0.3 && git push origin v1.0.3`. يبني ملف APK وAAB موقّعين، ويشغّل الاختبارات، وينشر الـ APK في صفحة Releases. (الوسم لازم يطابق `versionName`.)
+الموقع يعرض شريط «حمّل تطبيق أندرويد» لزوار أندرويد في المتصفح، ورابطه صفحة آخر إصدار.
+
 ---
 
 ## 📷 محوّل الطحنة

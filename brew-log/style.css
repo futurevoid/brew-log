@@ -2366,3 +2366,42 @@ details.hint summary {
 .dc-actions .btn {
   flex: 1;
 }
+
+/* Android download banner under the app switcher */
+.apkbar {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  max-width: 1140px;
+  margin: 8px auto 0;
+  padding: 0 16px;
+}
+.apkbar[hidden] {
+  display: none;
+}
+.apkbar a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 1px dashed var(--acc);
+  border-radius: var(--radius-sm);
+  background: var(--acc-soft);
+  color: var(--acc);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.apkbar button {
+  width: 42px;
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.appsw + .apkbar + .wrap {
+  padding-top: 12px;
+}

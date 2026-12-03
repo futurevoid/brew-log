@@ -23,6 +23,7 @@ var ROASTERS = [
   {"n":"Kaffa Café & Roastery","a":"","g":"sa","c":"المدينة المنورة"},
   {"n":"Bloom Roastery","a":"","g":"sa","c":"المدينة المنورة"},
   {"n":"TRM - The Roastery Mill","a":"","g":"sa","c":""},
+  {"n":"Asante Roastery","a":"محمصة أسانتي","g":"sa","c":"مكة المكرمة"},
   {"n":"WTR","a":"وتر","g":"sa","c":""},
   {"n":"Andes","a":"محمصة انديز","g":"sa","c":""},
   {"n":"Arriyadh Roaster","a":"محمصة الرياض","g":"sa","c":""},

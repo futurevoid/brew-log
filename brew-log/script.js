@@ -3112,7 +3112,31 @@ window.addEventListener("load", function () {
   var inApp = !!(window.Capacitor || window.androidBridge);
   var standalone = false;
   try { standalone = window.matchMedia("(display-mode: standalone)").matches; } catch (e) {}
-  if (!/Android/i.test(navigator.userAgent) || inApp || standalone) return;
+  try { standalone = standalone || navigator.standalone === true; } catch (e) {}
+  if (inApp || standalone) return;
+
+  // iPhone and iPad have no install prompt and no APK: the banner explains Add to Home Screen instead (Share, then the
+  // Add to Home Screen row). It can be dismissed for good and never shows inside the installed app.
+  var ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) {
+    var DK = "ios-bar-dismissed", dismissed = false;
+    try { dismissed = !!localStorage.getItem(DK); } catch (e) {}
+    if (bar && !dismissed) {
+      var a = bar.querySelector("a");
+      a.removeAttribute("href");
+      a.textContent = "📲 ثبّت التطبيق: اضغط مشاركة ⬆︎ ثم «إضافة إلى الشاشة الرئيسية»";
+      a.style.textAlign = "center";
+      a.style.lineHeight = "1.5";
+      a.style.padding = "6px 10px";
+      bar.hidden = false;
+      $("apkbarX").addEventListener("click", function () {
+        bar.hidden = true;
+        try { localStorage.setItem(DK, "1"); } catch (e) {}
+      });
+    }
+    return;
+  }
+  if (!/Android/i.test(ua)) return;
 
   // The address of the latest APK, or null when there is no release yet. Cached (an hour when found, 5 minutes when not).
   function latestApk(cb) {

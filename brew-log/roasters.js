@@ -58,6 +58,7 @@ var ROASTERS = [
   {"n":"Kahwa Roastery","a":"كهوة","g":"eg","c":""},
   {"n":"Dancing Bean","a":"دانسينج بين","g":"eg","c":""},
   {"n":"Brown Nose","a":"براون نوز","g":"eg","c":""},
+  {"n":"Fyngan","a":"فنجان","g":"eg","c":""},
   {"n":"SeelaZ","a":"سيلاز","g":"eg","c":""},
   {"n":"Shaheen's Coffee","a":"شاهين","g":"eg","c":""},
   {"n":"Sip","a":"سيب","g":"eg","c":""},

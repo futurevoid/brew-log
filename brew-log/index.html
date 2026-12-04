@@ -53,34 +53,22 @@
     <div id="splash" aria-hidden="true">
       <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <clipPath id="sp-surface"><ellipse cx="512" cy="679" rx="154" ry="19" /></clipPath>
+          <clipPath id="sp-clip"><path d="M512 180.0 L314.4 411.0 A260 260 0 1 0 709.6 411.0 Z" /></clipPath>
         </defs>
-        <!-- dripper -->
-        <polygon points="286,260 738,260 590,496 434,496" fill="#f6f2ec" />
-        <g stroke="#d9cdbd" stroke-width="9" stroke-linecap="butt">
-          <line x1="420" y1="280" x2="478" y2="486" />
-          <line x1="512" y1="280" x2="512" y2="486" />
-          <line x1="604" y1="280" x2="546" y2="486" />
+        <!-- a drop layered like a pulled shot: drips (percolation), body (immersion), crema (espresso) -->
+        <path d="M512 133.8 L291.6 391.5 A290 290 0 1 0 732.4 391.5 Z" fill="#f6f2ec" />
+        <path d="M512 158.5 L303.8 401.9 A274 274 0 1 0 720.2 401.9 Z" fill="#2a2019" />
+        <g clip-path="url(#sp-clip)">
+          <rect x="200" y="150" width="620" height="760" fill="#f6f2ec" />
+          <path class="sp-drop" d="M512 315 C 530 341, 532 351, 532 359 A20 20 0 1 1 492 359 C 492 351, 494 341, 512 315 Z" fill="#c97a2b" />
+          <path class="sp-drop d2" d="M440 395 C 454 415, 456 423, 456 429 A16 16 0 1 1 424 429 C 424 423, 426 415, 440 395 Z" fill="#c97a2b" />
+          <path class="sp-drop d3" d="M584 395 C 598 415, 600 423, 600 429 A16 16 0 1 1 568 429 C 568 423, 570 415, 584 395 Z" fill="#c97a2b" />
+          <g class="sp-wave"><path d="M-160,465.7 L-150,461.9 L-140,461.1 L-130,463.5 L-120,468.5 L-110,475.0 L-100,481.5 L-90,486.5 L-80,488.9 L-70,488.1 L-60,484.3 L-50,478.4 L-40,471.6 L-30,465.7 L-20,461.9 L-10,461.1 L0,463.5 L10,468.5 L20,475.0 L30,481.5 L40,486.5 L50,488.9 L60,488.1 L70,484.3 L80,478.4 L90,471.6 L100,465.7 L110,461.9 L120,461.1 L130,463.5 L140,468.5 L150,475.0 L160,481.5 L170,486.5 L180,488.9 L190,488.1 L200,484.3 L210,478.4 L220,471.6 L230,465.7 L240,461.9 L250,461.1 L260,463.5 L270,468.5 L280,475.0 L290,481.5 L300,486.5 L310,488.9 L320,488.1 L330,484.3 L340,478.4 L350,471.6 L360,465.7 L370,461.9 L380,461.1 L390,463.5 L400,468.5 L410,475.0 L420,481.5 L430,486.5 L440,488.9 L450,488.1 L460,484.3 L470,478.4 L480,471.6 L490,465.7 L500,461.9 L510,461.1 L520,463.5 L530,468.5 L540,475.0 L550,481.5 L560,486.5 L570,488.9 L580,488.1 L590,484.3 L600,478.4 L610,471.6 L620,465.7 L630,461.9 L640,461.1 L650,463.5 L660,468.5 L670,475.0 L680,481.5 L690,486.5 L700,488.9 L710,488.1 L720,484.3 L730,478.4 L740,471.6 L750,465.7 L760,461.9 L770,461.1 L780,463.5 L790,468.5 L800,475.0 L810,481.5 L820,486.5 L830,488.9 L840,488.1 L850,484.3 L860,478.4 L870,471.6 L880,465.7 L890,461.9 L900,461.1 L910,463.5 L920,468.5 L930,475.0 L940,481.5 L950,486.5 L960,488.9 L970,488.1 L980,484.3 L990,478.4 L1000,471.6 L1010,465.7 L1020,461.9 L1030,461.1 L1040,463.5 L1050,468.5 L1060,475.0 L1070,481.5 L1080,486.5 L1090,488.9 L1100,488.1 L1110,484.3 L1120,478.4 L1130,471.6 L1140,465.7 L1150,461.9 L1160,461.1 L1170,463.5 L1180,468.5 L1190,475.0 L1200,481.5 L1210,486.5 L1220,488.9 L1230,488.1 L1240,484.3 L1250,478.4 L1260,471.6 L1270,465.7 L1280,461.9 L1290,461.1 L1300,900 L-160,900 Z" fill="#5c361a" /></g>
+          <g class="sp-grounds" fill="#8c5c34"><circle cx="420" cy="540" r="9" /><circle cx="500" cy="580" r="7" /><circle cx="590" cy="535" r="10" /><circle cx="650" cy="585" r="7" /><circle cx="540" cy="520" r="6" /><circle cx="460" cy="610" r="6" /></g>
+          <rect x="150" y="665" width="730" height="260" fill="#301b0d" />
+          <g fill="#c97a2b"><rect x="150" y="665" width="730" height="30" /><circle cx="210" cy="665" r="26" /><circle cx="262" cy="665" r="26" /><circle cx="314" cy="665" r="26" /><circle cx="366" cy="665" r="26" /><circle cx="418" cy="665" r="26" /><circle cx="470" cy="665" r="26" /><circle cx="522" cy="665" r="26" /><circle cx="574" cy="665" r="26" /><circle cx="626" cy="665" r="26" /><circle cx="678" cy="665" r="26" /><circle cx="730" cy="665" r="26" /><circle cx="782" cy="665" r="26" /><circle cx="834" cy="665" r="26" /></g>
+          <g class="sp-bub" fill="#e8aa5c"><circle cx="430" cy="682" r="7" /><circle cx="520" cy="678" r="8" /><circle cx="610" cy="685" r="6" /></g>
         </g>
-        <rect x="262" y="234" width="500" height="42" rx="21" fill="#f6f2ec" />
-        <rect x="440" y="490" width="144" height="36" rx="14" fill="#f6f2ec" />
-        <!-- steam -->
-        <path class="sp-steam" d="M406 664 C 372 636, 440 612, 406 570" />
-        <path class="sp-steam s2" d="M618 664 C 584 636, 652 612, 618 570" />
-        <!-- cup -->
-        <g class="sp-cup">
-          <rect x="348" y="674" width="328" height="106" rx="52" fill="#f6f2ec" />
-          <rect x="348" y="674" width="328" height="46" fill="#f6f2ec" />
-          <path d="M692 686 A52 45 0 0 1 692 776" fill="none" stroke="#f6f2ec" stroke-width="26" />
-          <ellipse cx="512" cy="679" rx="154" ry="19" fill="#c97a2b" />
-          <g clip-path="url(#sp-surface)">
-            <ellipse class="sp-ripple" cx="512" cy="679" rx="154" ry="19" fill="none" stroke="#f6f2ec" stroke-width="7" />
-            <ellipse class="sp-ripple r2" cx="512" cy="679" rx="154" ry="19" fill="none" stroke="#f6f2ec" stroke-width="4" />
-          </g>
-        </g>
-        <rect x="300" y="788" width="424" height="26" rx="13" fill="#d9cdbd" />
-        <!-- drip -->
-        <path class="sp-drop" d="M512 570 C 530 596, 532 606, 532 614 A20 20 0 1 1 492 614 C 492 606, 494 596, 512 570 Z" fill="#c97a2b" />
       </svg>
     </div>
     <div

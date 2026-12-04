@@ -2,8 +2,8 @@
 """Draws the app icons for the installable (PWA) version of the brew log.
 
 Run from the repo root:  python3 tools/make_icons.py
-Needs Pillow. Writes PNGs into brew-log/icons/. The artwork (a V60 pour-over dripping into a cup) stays inside the central
-circle of the square, so the same picture also works as a "maskable" icon (Android crops it to a circle/squircle).
+Needs Pillow. Writes PNGs into brew-log/icons/. The artwork (a water drop layered like a pulled shot: drips = percolation/pour-over,
+brown body = immersion, caramel crema = espresso) stays inside the central circle of the square, so the same picture also works as a "maskable" icon (Android crops it to a circle/squircle).
 Colours are the site's own: espresso background, cream and caramel artwork.
 """
 import os
@@ -43,29 +43,54 @@ def drop(d, cx, top, h, w, fill):
     d.ellipse(box(cx - r, cy - r, cx + r, cy + r), fill=fill)
 
 
+DARK, GRAIN, CREMA_HI = (48, 27, 13), (140, 92, 52), (232, 170, 92)
+import math
+
+
+def tear(d, cx, cy, r, D, fill):
+    th = math.acos(r / D)
+    tx, ty = r * math.sin(th), r * math.cos(th)
+    d.polygon(p([(cx, cy - D), (cx - tx, cy - ty), (cx + tx, cy - ty), ]), fill=fill)
+    d.ellipse(box(cx - r, cy - r, cx + r, cy + r), fill=fill)
+
 def artwork(transparent=False):
-    img = Image.new("RGBA", (S * K, S * K), (0, 0, 0, 0)) if transparent else background()
+    img = Image.new("RGBA", (S * K, S * K), (0, 0, 0, 0)) if transparent else background().convert("RGBA")
     d = ImageDraw.Draw(img)
-
-    # V60 cone: wide at the top, narrow at the bottom, with a rim and a small foot
-    d.polygon(p([(286, 330), (738, 330), (590, 566), (434, 566)]), fill=CREAM)
-    for x0, x1 in ((420, 478), (512, 512), (604, 546)):  # ridges, fanning out from the bottom
-        d.line(p([(x0, 350), (x1, 556)]), fill=CREAM_SHADE, width=9 * K)
-    d.rounded_rectangle(box(262, 304, 762, 346), radius=21 * K, fill=CREAM)
-    d.rounded_rectangle(box(440, 560, 584, 596), radius=14 * K, fill=CREAM)
-
-    # a drip falling into the cup
-    drop(d, 512, 640, 64, 40, CARAMEL)
-
-    # cup with coffee, handle and saucer
-    d.rounded_rectangle(box(348, 744, 676, 850), radius=52 * K, fill=CREAM)
-    d.rectangle(box(348, 744, 676, 790), fill=CREAM)
-    d.arc(box(640, 756, 744, 846), start=-90, end=90, fill=CREAM, width=26 * K)
-    d.ellipse(box(358, 730, 666, 768), fill=CARAMEL)
-    d.rounded_rectangle(box(300, 858, 724, 884), radius=13 * K, fill=CREAM_SHADE)
-    if transparent:  # premultiplied resize, so the soft edges get no dark fringe
+    cx, cy, r, D = 512, 650, 260, 400
+    # outer cream ring + dark gap
+    tear(d, cx, cy, r + 30, D + 30 / math.sin(math.asin(r / D)), CREAM)
+    tear(d, cx, cy, r + 14, D + 14 / math.sin(math.asin(r / D)), ESPRESSO)
+    # inner picture, clipped to the drop
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    tear(ld, cx, cy, r, D, CREAM)
+    # percolation: caramel drips falling through the clear top
+    drop(ld, 512, 385, 78, 46, CARAMEL)
+    drop(ld, 440, 465, 62, 36, CARAMEL)
+    drop(ld, 584, 465, 62, 36, CARAMEL)
+    # immersion: brown body, wavy surface, grounds floating
+    def wave(y0, amp, per, fill, phase=0):
+        pts = [(x, y0 + amp * math.sin((x - 280) / per * 2 * math.pi + phase)) for x in range(180, 850, 6)]
+        ld.polygon(p(pts + [(850, 960), (180, 960)]), fill=fill)
+    wave(545, 14, 130, COFFEE)
+    for x, y, rr in ((420, 610, 9), (500, 650, 7), (590, 605, 10), (650, 655, 7), (540, 590, 6), (460, 680, 6)):
+        ld.ellipse(box(x - rr, y - rr, x + rr, y + rr), fill=GRAIN)
+    # espresso: dark shot topped with caramel crema
+    ld.rectangle(box(150, 735, 880, 960), fill=DARK)
+    # crema on the surface of the dark layer, scalloped
+    ld.rectangle(box(150, 735, 880, 765), fill=CARAMEL)
+    for x in range(210, 840, 52):
+        ld.ellipse(box(x - 26, 735, x + 26, 788), fill=CARAMEL)
+    ld.rectangle(box(150, 735, 880, 765), fill=CARAMEL)
+    for x, y, rr in ((430, 752, 7), (520, 748, 8), (610, 755, 6)):
+        ld.ellipse(box(x - rr, y - rr, x + rr, y + rr), fill=CREMA_HI)
+    mask = Image.new("L", img.size, 0)
+    tear(ImageDraw.Draw(mask), cx, cy, r, D, 255)
+    layer.putalpha(Image.composite(layer.split()[3], Image.new("L", img.size, 0), mask))
+    img.alpha_composite(layer)
+    if transparent:
         return img.convert("RGBa").resize((S, S), Image.LANCZOS).convert("RGBA")
-    return img.resize((S, S), Image.LANCZOS)
+    return img.convert("RGB").resize((S, S), Image.LANCZOS)
 
 
 ANDROID_RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "android", "app", "src", "main", "res")

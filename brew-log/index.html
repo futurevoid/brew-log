@@ -34,16 +34,14 @@
       sizes="192x192"
       href="icons/icon-192.png"
     />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="fonts.css" />
     <!-- The red "JavaScript did not run" banner stays invisible for 4 s, so it does not flash while the page loads; the script
          hides it for good once it runs, and it only shows up if the script really failed. -->
     <style>
       @keyframes jsmsg-show{to{visibility:visible}}
     </style>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="ease.css" />
     <link rel="stylesheet" href="app-motion.css" />
     <script src="app-motion.js"></script>
   </head>
@@ -97,9 +95,7 @@
         line-height: 1.7;
       "
     >
-      الجافاسكربت ما اشتغل في هذا المتصفح، فالنموذج ما يشتغل. تأكد إن style.css
-      و script.js و grinders.js و micron.js و dial.js و roasters.js و recipes.js بنفس مجلد index.html،
-      وافتح الصفحة من متصفح مو من معاينة ديسكورد أو الملفات.
+      الصفحة ما اشتغلت كاملة. جرّب تحدّثها، وافتحها من متصفح عادي (مو من معاينة ديسكورد).
       <div
         id="jserr"
         dir="ltr"
@@ -158,26 +154,56 @@
           <div class="brand">
             <h1>☕ سجل التحضير</h1>
             <p class="sub">
-              عبّ الحقول، والبوست يتركب لك جاهز وأنت تكتب. الحقول الفاضية تنحذف
-              تلقائي، وكلامك ينحفظ لو قفلت الصفحة.
+              عبّ الحقول والبوست يتركب لك جاهز. كلامك ينحفظ تلقائي.
             </p>
           </div>
           <div class="tb">
+            <span class="savechip" id="saveChip" role="status" aria-live="polite"></span>
             <button
               type="button"
-              class="btn"
-              id="reset"
-              title="مسح جميع الحقول"
+              class="btn menu-btn"
+              id="menuBtn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="menu"
+              aria-label="القائمة"
             >
-              🗑️ مسح
+              ⋯
             </button>
-            <button
-              type="button"
-              class="btn"
-              id="theme"
-              aria-label="تبديل الوضع الداكن والفاتح"
-            ></button>
+            <div class="menu" id="menu" role="menu" hidden>
+              <button type="button" class="menu-i" id="menuCup" role="menuitem">
+                ☕ كوب جديد بنفس الإعدادات
+              </button>
+              <button type="button" class="menu-i" id="menuPaste" role="menuitem">
+                📥 الصق وصفة
+              </button>
+              <button
+                type="button"
+                class="menu-i"
+                id="theme"
+                role="menuitem"
+                aria-label="تبديل الوضع الداكن والفاتح"
+              ></button>
+              <button
+                type="button"
+                class="menu-i danger"
+                id="reset"
+                role="menuitem"
+                title="مسح جميع الحقول (تقدر تتراجع)"
+              >
+                🗑️ مسح الكل
+              </button>
+            </div>
           </div>
+        </div>
+
+        <div class="firstrun" id="firstRun" hidden>
+          <ol>
+            <li><b>١</b> اختر محصولك أو اكتبه</li>
+            <li><b>٢</b> عبّ التحضير</li>
+            <li><b>٣</b> انسخ والصق في ديسكورد</li>
+          </ol>
+          <button type="button" class="btn" id="firstRunX" aria-label="إخفاء">✕</button>
         </div>
 
         <div
@@ -194,7 +220,7 @@
             <button type="button" class="btn" id="beanEdit">✏️ تعديل</button>
           </div>
           <div id="beanFields">
-            <div class="g">
+            <div class="g" id="beanG">
               <label class="rfield"
                 >المحمصة<input
                   type="text"
@@ -212,7 +238,7 @@
               /></label>
               <label
                 >البلد
-                <select id="origin" data-o="1">
+                <select id="origin" data-o="1" data-chips="1">
                   <option value="">—</option>
                   <option>كولومبيا</option>
                   <option>رواندا</option>
@@ -235,7 +261,7 @@
               </label>
               <label
                 >المعالجة
-                <select id="process" data-o="1">
+                <select id="process" data-o="1" data-chips="1">
                   <option value="">—</option>
                   <option>مغسول</option>
                   <option>مجفف</option>
@@ -270,7 +296,7 @@
               </div>
               <label
                 >درجة التحميص
-                <select id="level">
+                <select id="level" data-chips="1">
                   <option value="">—</option>
                   <option>نوردك (فاتح جداً)</option>
                   <option>فاتح</option>
@@ -311,10 +337,10 @@
               نسخ الإعدادات
             </button>
           </div>
-          <div class="g">
+          <div class="g" id="brewG">
             <label
               >طريقة التحضير
-              <select id="method" data-o="1">
+              <select id="method" data-o="1" data-chips="1">
                 <option value="">—</option>
                 <option>V60</option>
                 <option>V60 Suiren</option>
@@ -341,13 +367,15 @@
               />
             </label>
             <label
-              >الأداة<input type="text" id="tool" placeholder="V60 02 زجاج"
+              >الأداة<input type="text" id="tool" placeholder="V60 02 زجاج" list="dlTool" autocomplete="off"
             /></label>
             <label
               >الفلتر<input
                 type="text"
                 id="filter"
                 placeholder="Sibarist أو ورق أبيض"
+                list="dlFilter"
+                autocomplete="off"
             /></label>
             <label class="grinder-box"
               >الطاحونة
@@ -394,7 +422,7 @@
             </div>
 
             <label
-              >الماء<input type="text" id="water" placeholder="Volvic أو صفا"
+              >الماء<input type="text" id="water" placeholder="Volvic أو صفا" list="dlWater" autocomplete="off"
             /></label>
             <label
               >الحرارة (°م)<input
@@ -405,6 +433,9 @@
             /></label>
           </div>
 
+          <div class="qn-wrap" id="qnWrap">
+            <div class="qn" id="qnTemp" aria-label="حرارة سريعة"><span class="qn-l">الحرارة</span></div>
+          </div>
           <div class="g g-3" style="margin-top: 12px">
             <label
               >الجرعة (غ)<input
@@ -424,7 +455,12 @@
               >الوقت الكلي<input type="text" id="time" placeholder="2:50"
             /></label>
           </div>
+          <div class="qn-wrap">
+            <div class="qn" id="qnDose" aria-label="جرعة سريعة"><span class="qn-l">جرعة</span></div>
+            <div class="qn" id="qnRatio" aria-label="نسبة سريعة"><span class="qn-l">نسبة</span></div>
+          </div>
           <div class="ratio" id="ratio"></div>
+          <div class="warns" id="warns" aria-live="polite"></div>
         </fieldset>
 
         <fieldset id="poursSet">
@@ -483,6 +519,7 @@
               </div>
             </div>
           </details>
+          <div class="pour-suggest" id="pourSuggest" hidden></div>
           <div class="hint" style="margin: 0 0 10px">
             اكتب مدة كل صبّة (من بداية الصبّة إلى بداية اللي بعدها)، والوقت من
             البداية ينحسب لحاله جنبها. 45 = 0:45، و120 = 1:20، أو اكتبها بنقطتين
@@ -569,6 +606,14 @@
 
         <fieldset>
           <legend>✨ الطعم</legend>
+
+          <div class="taste-quick" id="tasteQuick">
+            <span class="qn-l">كيف كان الكوب؟</span>
+            <button type="button" class="chip-b" data-p="great">😍 ممتاز</button>
+            <button type="button" class="chip-b" data-p="sour">🍋 حامض</button>
+            <button type="button" class="chip-b" data-p="bitter">☕ مرّ</button>
+            <button type="button" class="chip-b" data-p="weak">💧 مائي</button>
+          </div>
 
           <label
             >وصف الطعم<textarea
@@ -686,6 +731,7 @@
 
         <fieldset>
           <legend>🔧 وش يحتاج تعديل للمرة الجاية؟</legend>
+          <div class="adj-suggest" id="adjSuggest" hidden></div>
           <div class="chips" id="adj"></div>
         </fieldset>
       </main>
@@ -703,6 +749,10 @@
           </button>
         </div>
         <div class="side-card">
+          <div class="prog" id="prog">
+            <div class="prog-bar"><i id="progBar"></i></div>
+            <span id="progTxt"></span>
+          </div>
           <h2>📌 عنوان البوست</h2>
           <div id="title"></div>
 
@@ -753,6 +803,26 @@
 
     <div id="toast" role="status" aria-live="polite" hidden></div>
 
+    <div class="dc-modal" id="pasteModal" hidden role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
+      <div class="dc-box">
+        <h2 id="pasteTitle">📥 الصق وصفة</h2>
+        <div class="hint">
+          الصق بوست سابق (من سجل التحضير) وتتعبّى الحقول لك: تصحح فيه أو تكرره.
+        </div>
+        <textarea id="pasteIn" rows="8" placeholder="المحمصة: DAK&#10;المحصول: Surf Jam&#10;..." aria-label="نص الوصفة"></textarea>
+        <div class="hint" id="pasteInfo" aria-live="polite"></div>
+        <div class="dc-actions">
+          <button type="button" class="btn p" id="pasteGo" disabled>عبّ الحقول</button>
+          <button type="button" class="btn" id="pasteFromClip" hidden>من الحافظة</button>
+          <button type="button" class="btn" id="pasteCancel">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <datalist id="dlWater"></datalist>
+    <datalist id="dlFilter"></datalist>
+    <datalist id="dlTool"></datalist>
+
     <div class="dc-modal" id="dcModal" hidden role="dialog" aria-modal="true" aria-labelledby="dcTitle">
       <div class="dc-box">
         <h2 id="dcTitle">📨 انشر في ديسكورد</h2>
@@ -790,5 +860,7 @@
     <script src="micron.js"></script>
     <script src="dial.js"></script>
     <script src="script.js"></script>
+    <script src="postparse.js"></script>
+    <script src="ease.js"></script>
   </body>
 </html>

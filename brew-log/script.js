@@ -151,6 +151,7 @@ function setActiveTier(tier) {
   activeTier = tier;
   document.querySelectorAll(".pyr-tier").forEach(function (el) {
     el.classList.toggle("active", el.dataset.tier === tier);
+    el.setAttribute("aria-pressed", el.dataset.tier === tier ? "true" : "false");
   });
   document.querySelectorAll(".pyr-tab").forEach(function (btn) {
     btn.classList.toggle("active", btn.dataset.tier === tier);
@@ -305,6 +306,15 @@ if ($("pyramidStage")) {
     }
     var tierEl = e.target.closest(".pyr-tier");
     if (tierEl) setActiveTier(tierEl.dataset.tier);
+  });
+}
+if ($("pyramidStage")) {
+  $("pyramidStage").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var tierEl = e.target.closest(".pyr-tier");
+    if (!tierEl || e.target !== tierEl) return;
+    e.preventDefault();
+    setActiveTier(tierEl.dataset.tier);
   });
 }
 document.querySelectorAll(".pyr-tab").forEach(function (btn) {
@@ -1914,6 +1924,7 @@ function render() {
   });
 
   renderBeans();
+  if (window.easeSync) easeSync();
   save();
 }
 document.addEventListener("input", function (e) {
@@ -1942,14 +1953,17 @@ function toast(msg, act, ms) {
   var t = $("toast");
   t.textContent = msg;
   if (act) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.textContent = act[0];
-    b.onclick = function () {
-      t.hidden = true;
-      act[1]();
-    };
-    t.appendChild(b);
+    // one action is ["label", fn]; several are [["label", fn], ["label", fn]]
+    (Array.isArray(act[0]) ? act : [act]).forEach(function (a) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = a[0];
+      b.onclick = function () {
+        t.hidden = true;
+        a[1]();
+      };
+      t.appendChild(b);
+    });
   }
   t.hidden = false;
   clearTimeout(toastT);
@@ -1969,18 +1983,25 @@ function copy(text, label, btn, rec) {
     $("msg").textContent = "تم نسخ " + label + " ✓";
     flashBtn(btn);
     var r = rec ? recordBrew() : null;
-    if (r === "saved") toast("تم نسخ " + label + " ✓ وانحفظت التحضيرة");
+    var cup = ["☕ كوب جديد", nextCup];
+    if (rec && window.easeCopied) easeCopied();
+    if (r === "saved")
+      toast("تم نسخ " + label + " ✓ وانحفظت التحضيرة", [cup], 6500);
     else if (r === "unknown")
       toast(
         "تم نسخ " + label + " ✓",
         [
-          "💾 احفظ المحصول",
-          function () {
-            saveBean();
-          },
+          [
+            "💾 احفظ المحصول",
+            function () {
+              saveBean();
+            },
+          ],
+          cup,
         ],
-        5000,
+        6500,
       );
+    else if (rec) toast("تم نسخ " + label + " ✓", [cup], 6500);
     else toast("تم نسخ " + label + " ✓");
   }
   function no() {
@@ -2457,6 +2478,23 @@ function brewSnap() {
   if (s.grinder !== "__o") s.grinder_o = "";
   s.taste = $("taste").value.trim();
   s.notes = $("notes").value.trim();
+  s.p = [].slice
+    .call(document.querySelectorAll(".pour"))
+    .map(function (d) {
+      return [
+        d.querySelector(".a").value.trim(),
+        d.querySelector(".t").value.trim(),
+        d.querySelector(".nt input").value.trim(),
+      ];
+    })
+    .filter(function (r) {
+      return r[0] || r[1] || r[2];
+    });
+  s.a = [].slice
+    .call(document.querySelectorAll("#adj input:checked"))
+    .map(function (c) {
+      return c.value;
+    });
   s.ts = Date.now();
   return s;
 }
@@ -2524,13 +2562,14 @@ function applyBean(id) {
   BEAN_IDS.forEach(function (k) {
     setField(k, b.f[k]);
   });
+  var filled = fillBrewFromLast(b.last);
   beanCollapsed = true;
   render();
   if (window.innerWidth <= 860 && mobileAcc.getActive() === 0) {
     mobileAcc.openIdx(1, true);
   }
   toast(
-    "تعبّى «" + (b.f.coffee || "") + "»",
+    "تعبّى «" + (b.f.coffee || "") + "»" + (filled ? " مع إعدادات آخر تحضيرة" : ""),
     [
       "تراجع",
       function () {
@@ -2584,18 +2623,66 @@ function delBean() {
     6000,
   );
 }
-function applyLast() {
-  var b = curBean();
-  if (!b || !b.last) return;
-  var before = snap();
+// Fills only the brew fields that are still empty from a coffee's last brew (used when a saved coffee is picked), so nothing
+// the user already typed is overwritten.
+function fillBrewFromLast(L) {
+  if (!L) return false;
   $("gq").value = "";
   buildGrinders("");
+  var did = false;
   LAST_IDS.forEach(function (id) {
-    setField(id, b.last[id]);
+    if (/_o$/.test(id)) return;
+    var e = $(id);
+    if (!e || e.value || !L[id]) return;
+    setField(id, L[id]);
+    if (L[id] === "__o" && L[id + "_o"]) setField(id + "_o", L[id + "_o"]);
+    did = true;
   });
+  var rows = [].slice.call(document.querySelectorAll(".pour"));
+  var blank = rows.every(function (d) {
+    return (
+      !d.querySelector(".a").value.trim() &&
+      !d.querySelector(".t").value.trim() &&
+      !d.querySelector(".nt input").value.trim()
+    );
+  });
+  if (blank && L.p && L.p.length) {
+    $("pours").innerHTML = "";
+    L.p.forEach(function (r) {
+      addPour(r);
+    });
+    did = true;
+  }
+  return did;
+}
+// A new cup: the taste, notes, scores, pyramid, adjustments and photo measurement start over; the coffee, the brew settings and
+// the pours stay (the total time too when keepTime is set).
+function freshCup(keepTime) {
+  $("taste").value = "";
+  $("notes").value = "";
+  $("gmeas").value = "";
+  if (!keepTime) $("time").value = "";
+  scores.forEach(function (x) {
+    $(x[1]).value = 5;
+    $(x[1]).dataset.touched = "0";
+  });
+  pyrState = { top: [], heart: [], base: [] };
+  document.querySelectorAll("#adj input").forEach(function (c) {
+    c.checked = false;
+  });
+  fitNotes();
+}
+function nextCup() {
+  if (brewTimer && brewTimer.isRunning()) {
+    toast("أوقف التايمر أول");
+    return;
+  }
+  var before = snap();
+  freshCup(false);
   render();
+  if (window.innerWidth <= 860) mobileAcc.openIdx(1, true);
   toast(
-    "انعبّت إعدادات آخر تحضيرة",
+    "كوب جديد بنفس الإعدادات ☕",
     [
       "تراجع",
       function () {
@@ -2603,13 +2690,50 @@ function applyLast() {
         render();
       },
     ],
-    5000,
+    6000,
+  );
+}
+// "Brew this again": the last brew of this coffee (settings and pours) goes in, and the cup starts fresh.
+function applyLast() {
+  var b = curBean();
+  if (!b || !b.last) return;
+  if (brewTimer && brewTimer.isRunning()) {
+    toast("أوقف التايمر أول");
+    return;
+  }
+  var before = snap();
+  $("gq").value = "";
+  buildGrinders("");
+  LAST_IDS.forEach(function (id) {
+    setField(id, b.last[id]);
+  });
+  if (b.last.p && b.last.p.length) {
+    $("pours").innerHTML = "";
+    b.last.p.forEach(function (r) {
+      addPour(r);
+    });
+  }
+  freshCup(true);
+  render();
+  if (window.innerWidth <= 860) mobileAcc.openIdx(1, true);
+  var adj = b.last.a && b.last.a.length ? " · آخر مرة قررت: " + b.last.a.join("، ") : "";
+  toast(
+    "جاهزة ☕ عدّل اللي تبي وابدأ" + adj,
+    [
+      "تراجع",
+      function () {
+        load(before);
+        render();
+      },
+    ],
+    7000,
   );
 }
 function recordBrew() {
   var key = curKey(),
     s = brewSnap();
   if (!key || !hasBrew(s)) return null;
+  if (window.easePourPattern) easePourPattern(s);
   var b = curBean();
   if (!b) return "unknown";
   b.last = s;
@@ -2693,13 +2817,17 @@ function renderLast(b) {
     h += '<div class="hint">' + sub.map(esc).join(" • ") + "</div>";
   if (notes.length)
     h += '<div class="last-notes">' + notes.map(esc).join("<br>") + "</div>";
+  if (L.a && L.a.length)
+    h +=
+      '<div class="last-adj">🔧 قررت تعدّل: <b>' +
+      L.a.map(esc).join("، ") +
+      "</b></div>";
   $("lastBody").innerHTML = h;
   var cur = brewSnap(),
     same = LAST_IDS.every(function (id) {
       return (cur[id] || "") === (L[id] || "");
     });
-  $("lastCopy").disabled = same;
-  $("lastCopy").textContent = same ? "✓ نفس الإعدادات" : "نسخ الإعدادات";
+  $("lastCopy").textContent = same ? "☕ كوب جديد بنفس الإعدادات" : "☕ كرر هذه الوصفة";
   card.hidden = false;
 }
 function renderBeans() {
@@ -2974,6 +3102,7 @@ function save() {
   if (!loaded) return;
   try {
     localStorage.setItem(DRAFT, JSON.stringify(snap()));
+    if (window.easeSaved) easeSaved();
   } catch (e) {}
 }
 function clearForm() {
@@ -3154,6 +3283,8 @@ window.addEventListener("load", function () {
       var onIosKey = function (e) { if (e.key === "Escape") closeIos(7); };
       setTimeout(function () {
         if (document.querySelector(".modal:not([hidden]), .dc-modal:not([hidden])")) return; // do not interrupt another dialog
+        if (!stored("brewlog-copies")) return; // only after the first copy, once the app has proved useful
+        if (bar) bar.hidden = true;
         ipop.hidden = false;
         document.addEventListener("keydown", onIosKey);
       }, 2500);
@@ -3213,6 +3344,8 @@ window.addEventListener("load", function () {
     $("apkpopGo").href = url;
     setTimeout(function () {
       if (document.querySelector(".modal:not([hidden]), .dc-modal:not([hidden])")) return; // do not interrupt another dialog
+      if (!stored("brewlog-copies")) return; // only after the first copy, once the app has proved useful
+      if (bar) bar.hidden = true;
       pop.hidden = false;
       document.addEventListener("keydown", onKey);
       $("apkpopGo").focus({ preventScroll: true });

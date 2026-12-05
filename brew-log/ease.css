@@ -1,0 +1,608 @@
+/* Ease-of-use layer: header menu, chip pickers, quick numbers, progress, suggestions, paste dialog, full-screen timer.
+   Loaded after style.css; all colours come from its variables so light and dark both work. */
+
+/* ---------- Header: one small menu instead of loose buttons ---------- */
+.top {
+  position: relative;
+  align-items: center;
+}
+.top .sub {
+  margin-top: 2px;
+}
+.tb {
+  align-items: center;
+  position: relative;
+}
+.menu-btn {
+  font-size: 1.3rem;
+  line-height: 1;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 1000;
+  min-width: 230px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: popIn 0.18s var(--ease);
+}
+.menu[hidden] {
+  display: none;
+}
+.menu-i {
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: start;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.menu-i:hover,
+.menu-i:focus-visible {
+  background: var(--acc-soft);
+  outline: none;
+}
+.menu-i.danger {
+  color: var(--danger);
+  border-top: 1px solid var(--bd);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  margin-top: 4px;
+}
+
+.savechip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ok);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+.savechip.on {
+  opacity: 1;
+}
+.savechip.offline {
+  opacity: 1;
+  color: var(--muted);
+}
+
+/* ---------- First-run guide ---------- */
+.firstrun {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--acc-soft);
+  border: 1px solid var(--bd-focus);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-bottom: 12px;
+}
+.firstrun[hidden] {
+  display: none;
+}
+.firstrun ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  flex: 1;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.firstrun li b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--acc);
+  color: #fff;
+  font-size: 0.8rem;
+  margin-inline-end: 4px;
+}
+.firstrun .btn {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 10px;
+}
+
+/* ---------- Chip pickers (replace a dropdown with one-tap choices) ---------- */
+select.chip-src {
+  display: none !important;
+}
+.chipsel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chipsel .cs {
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  min-height: 40px;
+  padding: 6px 14px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--bd);
+  border-radius: 99px;
+  cursor: pointer;
+  transition:
+    background-color 0.16s var(--ease),
+    border-color 0.16s var(--ease),
+    transform 0.16s var(--spring);
+}
+.chipsel .cs:hover {
+  border-color: var(--bd-focus);
+}
+.chipsel .cs:active {
+  transform: scale(0.95);
+}
+.chipsel .cs[aria-pressed="true"] {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+  font-weight: 700;
+}
+.chipsel .cs.other {
+  border-style: dashed;
+  color: var(--acc);
+}
+.chipsel .cs.other[aria-pressed="true"] {
+  color: #fff;
+}
+.chipsel .cs:focus-visible,
+.qn button:focus-visible,
+.chip-b:focus-visible,
+.stepper button:focus-visible,
+.rg:focus-visible {
+  outline: 2px solid var(--bd-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Recent grinders ---------- */
+.recent-gr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.recent-gr:empty {
+  display: none;
+}
+.recent-gr .qn-l {
+  font-size: 0.8rem;
+}
+.rg {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 4px 12px;
+  background: var(--acc-soft);
+  color: var(--acc);
+  border: 1px solid var(--bd-focus);
+  border-radius: 99px;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rg[aria-pressed="true"] {
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+}
+
+/* ---------- Quick numbers (dose, ratio, temperature) + steppers ---------- */
+.qn-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.qn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.qn-l {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 44px;
+}
+.qn button,
+.chip-b {
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  min-height: 38px;
+  min-width: 44px;
+  padding: 4px 12px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--bd);
+  border-radius: 99px;
+  cursor: pointer;
+  transition:
+    background-color 0.16s var(--ease),
+    border-color 0.16s var(--ease),
+    transform 0.16s var(--spring);
+}
+.qn button:hover,
+.chip-b:hover {
+  border-color: var(--bd-focus);
+}
+.qn button:active,
+.chip-b:active {
+  transform: scale(0.94);
+}
+.qn button[aria-pressed="true"] {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  gap: 4px;
+  align-items: stretch;
+}
+.stepper input {
+  text-align: center;
+}
+.stepper button {
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--surface);
+  color: var(--acc);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  min-height: 42px;
+}
+.stepper button:active {
+  transform: scale(0.92);
+  background: var(--acc-soft);
+}
+
+/* ---------- Soft warnings ---------- */
+.warns {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+.warns:empty {
+  display: none;
+}
+.warnline {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #8a5a00;
+  background: rgba(230, 160, 20, 0.14);
+  border: 1px solid rgba(230, 160, 20, 0.45);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  animation: popIn 0.2s var(--ease);
+}
+:root[data-theme="dark"] .warnline {
+  color: #f0c36a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .warnline {
+    color: #f0c36a;
+  }
+}
+input.soft-invalid {
+  border-color: rgba(230, 160, 20, 0.9);
+}
+
+/* ---------- Suggestion banners (pours, taste, adjustments) ---------- */
+.pour-suggest,
+.adj-suggest {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--acc-soft);
+  border: 1px solid var(--bd-focus);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  animation: popIn 0.22s var(--ease);
+}
+.pour-suggest[hidden],
+.adj-suggest[hidden] {
+  display: none;
+}
+.pour-suggest .ps-t,
+.adj-suggest .as-t {
+  flex: 1 1 200px;
+  font-weight: 600;
+}
+.pour-suggest .btn,
+.adj-suggest .btn {
+  min-height: 38px;
+}
+.adj-suggest.great {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+}
+
+.taste-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.chip-b.flash {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+
+.last-adj {
+  margin-top: 2px;
+  font-size: 0.85rem;
+}
+
+/* ---------- Preview: progress ---------- */
+.prog {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.prog-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--surface);
+  border: 1px solid var(--bd);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.prog-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--acc);
+  border-radius: 99px;
+  transition: width 0.35s var(--ease);
+}
+.prog.full .prog-bar i {
+  background: var(--ok);
+}
+.prog span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#out::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+  white-space: pre-wrap;
+}
+
+/* ---------- The main copy buttons show whether the post is ready ---------- */
+#copyAll.not-ready,
+#mbCopy.not-ready {
+  background: var(--surface);
+  border-color: var(--bd);
+  color: var(--muted);
+}
+#copyAll.ready,
+#mbCopy.ready {
+  box-shadow: 0 0 0 3px var(--acc-soft);
+}
+.mb-info span.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+/* ---------- Toast: several actions ---------- */
+#toast {
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+  border-radius: 22px;
+}
+
+/* ---------- Dialogs sit above the bottom copy bar and the step bar (the Discord dialog too) ---------- */
+.dc-modal {
+  z-index: 1400;
+}
+
+/* ---------- Paste dialog ---------- */
+#pasteIn {
+  min-height: 150px;
+  font-size: 0.92rem;
+  direction: rtl;
+}
+
+/* ---------- Desktop / tablet form grid (phones keep one column) ---------- */
+@media (min-width: 561px) {
+  #beanG {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #beanG > label:nth-child(3),
+  #beanG > label:nth-child(4),
+  #beanG > label:nth-child(6) {
+    grid-column: 1 / -1;
+  }
+  #brewG {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #brewG > label:nth-child(1) {
+    grid-column: 1 / -1;
+  }
+  #brewG > label:nth-child(2),
+  #brewG > label:nth-child(3) {
+    grid-column: span 3;
+  }
+  #brewG > .grinder-box {
+    grid-column: span 4;
+  }
+  #brewG > label:nth-child(5) {
+    grid-column: span 2;
+  }
+  #brewG > .mic {
+    grid-column: 1 / -1;
+  }
+  #brewG > label:nth-child(7),
+  #brewG > label:nth-child(8) {
+    grid-column: span 3;
+  }
+}
+
+/* ---------- Dose / yield / time: two columns on phones so the +/- buttons leave room for the number ---------- */
+@media (max-width: 560px) {
+  .g-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .g-3 > label:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 860px) {
+  .top {
+    margin-bottom: 10px;
+  }
+  .top h1 {
+    font-size: 1.4rem;
+  }
+  .top .sub {
+    font-size: 0.82rem;
+  }
+  .menu {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+  }
+}
+
+/* ---------- Full-screen timer on phones (the old bottom dock stays available via the minimise button) ---------- */
+.timer-min {
+  display: none;
+}
+/* A transform or a finished animation on a parent makes position:fixed stick to that parent instead of the screen; while the
+   timer runs, take them off so its dock can really cover (or sit at the bottom of) the screen. */
+body.timer-running fieldset,
+body.timer-running .acc-card.acc-open .acc-inner {
+  animation: none;
+  transform: none;
+}
+body.timer-running main fieldset.acc-card {
+  overflow: visible;
+}
+@media (max-width: 860px) {
+  body.timer-running .timer-min {
+    display: inline-flex;
+  }
+  body.timer-running:not(.timer-compact) {
+    overflow: hidden;
+  }
+  body.timer-running:not(.timer-compact) .timer-dock {
+    top: 0;
+    border-radius: 0;
+    border: 0;
+    z-index: 1200;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px
+      calc(18px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+  }
+  body.timer-running:not(.timer-compact) .timer-head {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  body.timer-running:not(.timer-compact) .timer-sub-actions {
+    justify-content: space-between;
+  }
+  body.timer-running:not(.timer-compact) .timer-clock-wrap {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  body.timer-running:not(.timer-compact) .timer-clock {
+    font-size: clamp(4.2rem, 24vw, 7rem);
+    line-height: 1.05;
+  }
+  body.timer-running:not(.timer-compact) .timer-meta {
+    font-size: 1.15rem;
+  }
+  body.timer-running:not(.timer-compact) .timer-guide {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--ink);
+    padding: 0 6px;
+  }
+  body.timer-running:not(.timer-compact) .timer-main-actions {
+    grid-template-columns: 1fr;
+    flex: 0 0 auto;
+  }
+  body.timer-running:not(.timer-compact) .timer-next-btn {
+    min-height: 22vh;
+    font-size: 1.5rem;
+    border-radius: 18px;
+  }
+  body.timer-running:not(.timer-compact) .timer-finish-btn {
+    min-height: 54px;
+    font-size: 1rem;
+  }
+  body.timer-running:not(.timer-compact) #toast {
+    bottom: calc(26vh + 90px);
+    z-index: 1300;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .warnline,
+  .pour-suggest,
+  .adj-suggest,
+  .prog-bar i,
+  .chipsel .cs,
+  .qn button {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+  }
+}

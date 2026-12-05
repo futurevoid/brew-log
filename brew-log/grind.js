@@ -60,11 +60,23 @@ var view="an";
 function show(v){
   view=v;["an","um","tr","cmp","hist"].forEach(function(x){$("v-"+x).hidden=x!==v});
   [].forEach.call($("tabs").children,function(b){b.setAttribute("aria-pressed",b.dataset.v===v?"true":"false")});
+  if(v==="cmp"||v==="hist")moreTabs(true);
+  $("moreTab").setAttribute("aria-pressed",v==="cmp"||v==="hist"?"true":"false");
   if(v==="an")renderHome();if(v==="um")renderUm();if(v==="tr")renderTr();if(v==="cmp")renderCmp();if(v==="hist")renderHist();
   window.scrollTo(0,0);
 }
 $("toUm").onclick=function(e){e.preventDefault();show("um");$("umIn").focus()};
-$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)show(b.dataset.v)});
+// Compare and History sit behind "More" so the first screen shows only the three steps most people use.
+function moreTabs(open){
+  [].forEach.call($("tabs").querySelectorAll(".more"),function(b){b.hidden=!open});
+  $("moreTab").setAttribute("aria-expanded",open?"true":"false");
+  $("moreTab").textContent=open?"المزيد ▴":"المزيد ▾";
+}
+$("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="moreTab"){moreTabs($("moreTab").getAttribute("aria-expanded")!=="true");return}
+  if(b.dataset.v)show(b.dataset.v);
+});
 
 // ---------- coin ----------
 var coinSaved=lsGet("grind-coin",{v:"23",mm:""});

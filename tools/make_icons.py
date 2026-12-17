@@ -96,7 +96,16 @@ def artwork(transparent=False):
 ANDROID_RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "android", "app", "src", "main", "res")
 
 
+def shrunk(mark, scale):
+    # the picture scaled down around the centre of a transparent square
+    canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    small = mark.resize((int(S * scale), int(S * scale)), Image.LANCZOS)
+    canvas.paste(small, ((S - small.width) // 2, (S - small.height) // 2), small)
+    return canvas
+
+
 def android_icons(big):
+    FOREGROUND = shrunk(artwork(transparent=True), 0.74)
     # launcher size per density: legacy square (rounded), round, and the 108dp adaptive foreground (full art, it covers the background)
     for dens, px in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
         folder = os.path.join(ANDROID_RES, "mipmap-" + dens)
@@ -108,7 +117,8 @@ def android_icons(big):
             out.paste(base, (0, 0), mask)
             out.resize((px, px), Image.LANCZOS).save(os.path.join(folder, name), optimize=True)
         fg = px * 108 // 48
-        big.resize((fg, fg), Image.LANCZOS).save(os.path.join(folder, "ic_launcher_foreground.png"), optimize=True)
+        # adaptive icons only show the middle ~2/3 of the foreground (the launcher's mask), so the drop is drawn smaller there
+        FOREGROUND.resize((fg, fg), Image.LANCZOS).save(os.path.join(folder, "ic_launcher_foreground.png"), optimize=True)
     with open(os.path.join(ANDROID_RES, "values", "ic_launcher_background.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#2A2019</color>\n</resources>\n')
     print("wrote Android launcher icons")
@@ -134,8 +144,10 @@ def main():
     if os.path.isdir(ANDROID_RES):
         android_icons(big)
         android_splash()
-    for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("icon-maskable-512.png", 512), ("apple-touch-icon.png", 180)):
-        big.resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name), optimize=True)
+    # maskable: the same picture a little smaller, so a circular crop never touches the drop's tip
+    maskable = Image.alpha_composite(background().resize((S, S), Image.LANCZOS).convert("RGBA"), shrunk(artwork(transparent=True), 0.84)).convert("RGB")
+    for name, size, src in (("icon-192.png", 192, big), ("icon-512.png", 512, big), ("icon-maskable-512.png", 512, maskable), ("apple-touch-icon.png", 180, big)):
+        src.resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name), optimize=True)
         print("wrote", name)
 
 
